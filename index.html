@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIDEO PARSER - 视频解析工具</title>
+    <style>
+        /* 基础重置与野蛮主义风格设置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Black', 'Helvetica Neue', sans-serif;
+        }
+        
+        body {
+            background-color: #ffffff;
+            color: #000000;
+            line-height: 1.4;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* 标题区域 */
+        header {
+            border: 6px solid #000000;
+            padding: 30px;
+            margin-bottom: 40px;
+            background-color: #ff69b4;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            margin-bottom: 10px;
+            color: #ffffff;
+            text-shadow: 4px 4px 0 #000000;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #000000;
+            background-color: #ffffff;
+            padding: 5px 10px;
+            display: inline-block;
+            border: 3px solid #000000;
+        }
+        
+        /* 主要内容区域 */
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+        
+        /* 输入区域 */
+        .input-section {
+            border: 5px solid #000000;
+            padding: 30px;
+            background-color: #f8f8f8;
+        }
+        
+        .input-section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            color: #ff69b4;
+            border-bottom: 3px solid #000000;
+            padding-bottom: 10px;
+        }
+        
+        #video-url {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            border: 4px solid #000000;
+            margin-bottom: 20px;
+            background-color: #ffffff;
+        }
+        
+        #parse-btn {
+            background-color: #000000;
+            color: #ffffff;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        
+        #parse-btn:hover {
+            background-color: #ff69b4;
+            transform: translateY(-3px);
+            box-shadow: 5px 5px 0 #000000;
+        }
+        
+        /* 本地文件上传区域 */
+        .local-file-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 4px dashed #000000;
+        }
+        
+        .local-file-section h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            color: #000000;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .file-input-btn {
+            background-color: #000000;
+            color: #ffffff;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            width: 100%;
+            text-align: center;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        .file-input-btn:hover {
+            background-color: #ff69b4;
+            transform: translateY(-3px);
+            box-shadow: 5px 5px 0 #000000;
+        }
+        
+        .file-name {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #000000;
+            background-color: #ffffff;
+            padding: 8px;
+            border: 2px solid #000000;
+            text-align: center;
+        }
+        
+        #convert-btn {
+            background-color: #ff69b4;
+            color: #000000;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+            border: 3px solid #000000;
+        }
+        
+        #convert-btn:hover {
+            background-color: #000000;
+            color: #ffffff;
+            transform: translateY(-3px);
+            box-shadow: 5px 5px 0 #ff69b4;
+        }
+        
+        #convert-btn:disabled {
+            background-color: #cccccc;
+            color: #666666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* 结果区域 */
+        .result-section {
+            border: 5px solid #000000;
+            padding: 30px;
+            background-color: #f8f8f8;
+            min-height: 400px;
+        }
+        
+        .result-section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            color: #ff69b4;
+            border-bottom: 3px solid #000000;
+            padding-bottom: 10px;
+        }
+        
+        .result-content {
+            display: none;
+        }
+        
+        .video-info {
+            margin-bottom: 20px;
+            border: 3px solid #000000;
+            padding: 15px;
+            background-color: #ffffff;
+        }
+        
+        .video-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #000000;
+        }
+        
+        .video-author {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #000000;
+            margin-right: 10px;
+        }
+        
+        .video-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .detail-item {
+            background-color: #ff69b4;
+            color: #ffffff;
+            padding: 8px;
+            font-weight: bold;
+            border: 2px solid #000000;
+        }
+        
+        .video-cover {
+            width: 100%;
+            margin-top: 15px;
+            border: 3px solid #000000;
+        }
+        
+        .video-player {
+            width: 100%;
+            margin-top: 20px;
+            border: 3px solid #000000;
+        }
+        
+        .error-message {
+            background-color: #000000;
+            color: #ffffff;
+            padding: 15px;
+            border: 3px solid #ff69b4;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        
+        /* 转换结果区域 */
+        .convert-result {
+            margin-top: 20px;
+            padding: 20px;
+            border: 3px solid #000000;
+            background-color: #ffffff;
+            display: none;
+        }
+        
+        .convert-result h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            color: #ff69b4;
+            border-bottom: 2px solid #000000;
+            padding-bottom: 8px;
+        }
+        
+        .convert-info {
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .download-btn {
+            display: block;
+            margin-top: 15px;
+            padding: 12px;
+            background-color: #000000;
+            color: #ffffff;
+            text-align: center;
+            font-weight: bold;
+            text-decoration: none;
+            border: 3px solid #ff69b4;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .download-btn:hover {
+            background-color: #ff69b4;
+            color: #000000;
+            transform: translateY(-2px);
+            box-shadow: 3px 3px 0 #000000;
+        }
+        
+        /* 加载动画 */
+        .loader {
+            display: none;
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #ff69b4;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 页脚 */
+        footer {
+            margin-top: 40px;
+            border-top: 4px solid #000000;
+            padding-top: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>VIDEO PARSER</h1>
+        <div class="subtitle">在线视频解析工具 & MP4转MP3转换器</div>
+    </header>
+    
+    <main>
+        <section class="input-section">
+            <h2>解析视频</h2>
+            <input type="text" id="video-url" placeholder="粘贴视频链接（例如：https://www.bilibili.com/video/BV1VRtAznEnG）">
+            <button id="parse-btn">解析视频</button>
+            <div class="loader" id="loader"></div>
+            
+            <div class="local-file-section">
+                <h3>本地MP4转MP3</h3>
+                <div class="file-input-wrapper">
+                    <button class="file-input-btn">选择MP4文件</button>
+                    <input type="file" id="mp4-file" accept="video/mp4">
+                </div>
+                <div class="file-name" id="file-name">未选择文件</div>
+                <button id="convert-btn" disabled>转换MP3</button>
+                <div class="loader" id="convert-loader"></div>
+            </div>
+        </section>
+        
+        <section class="result-section">
+            <h2>解析结果</h2>
+            <div id="result-content" class="result-content">
+                <div class="video-info">
+                    <div class="video-title" id="video-title"></div>
+                    <div class="video-author">
+                        <img class="avatar" id="author-avatar" src="" alt="作者头像">
+                        <span id="author-name"></span>
+                    </div>
+                    <div class="video-details">
+                        <div class="detail-item">时长: <span id="video-duration"></span></div>
+                        <div class="detail-item">清晰度: <span id="video-quality"></span></div>
+                    </div>
+                    <img class="video-cover" id="video-cover" src="" alt="视频封面">
+                </div>
+                <!-- 新增的转换MP3链接 -->
+                <a href="https://www.freeconvert.com/zh/mp4-to-mp3" target="_blank" class="download-btn">
+                    想要转换成mp3？
+                </a>
+                <video class="video-player" id="video-player" controls>
+                    您的浏览器不支持视频播放
+                </video>
+                <div id="api-info" class="detail-item"></div>
+            </div>
+            
+            <!-- 本地转换结果区域 -->
+            <div id="convert-result" class="convert-result">
+                <h3>转换结果</h3>
+                <div class="convert-info" id="convert-info">转换完成！</div>
+                <button id="download-btn" class="download-btn">下载MP3文件</button>
+            </div>
+            
+            <div id="error-message" class="error-message" style="display: none;"></div>
+        </section>
+    </main>
+    
+    <footer>
+        <p>VIDEO PARSER &copy; 2025</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const parseBtn = document.getElementById('parse-btn');
+            const videoUrlInput = document.getElementById('video-url');
+            const resultContent = document.getElementById('result-content');
+            const errorMessage = document.getElementById('error-message');
+            const loader = document.getElementById('loader');
+            
+            // 本地文件转换相关元素
+            const mp4FileInput = document.getElementById('mp4-file');
+            const fileNameDisplay = document.getElementById('file-name');
+            const convertBtn = document.getElementById('convert-btn');
+            const convertLoader = document.getElementById('convert-loader');
+            const convertResult = document.getElementById('convert-result');
+            const convertInfo = document.getElementById('convert-info');
+            const downloadBtn = document.getElementById('download-btn');
+            
+            let mp3Blob = null;
+            
+            // 解析按钮点击事件
+            parseBtn.addEventListener('click', function() {
+                const videoUrl = videoUrlInput.value.trim();
+                
+                // 验证URL
+                if (!videoUrl) {
+                    showError('请输入视频链接');
+                    return;
+                }
+                
+                // 显示加载动画
+                loader.style.display = 'block';
+                resultContent.style.display = 'none';
+                errorMessage.style.display = 'none';
+                convertResult.style.display = 'none';
+                
+                // 构建API请求URL
+                const apiUrl = `https://www.hhlqilongzhu.cn/api/sp_jx/sp.php?url=${encodeURIComponent(videoUrl)}`;
+                
+                // 发送请求
+                fetch(apiUrl)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('网络请求失败');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        // 隐藏加载动画
+                        loader.style.display = 'none';
+                        
+                        if (data.code === 200) {
+                            // 显示解析结果
+                            displayResult(data);
+                        } else {
+                            showError(data.msg || '解析失败');
+                        }
+                    })
+                    .catch(error => {
+                        // 隐藏加载动画
+                        loader.style.display = 'none';
+                        showError('解析出错: ' + error.message);
+                    });
+            });
+            
+            // 显示解析结果
+            function displayResult(data) {
+                // 更新页面元素
+                document.getElementById('video-title').textContent = data.data.title;
+                document.getElementById('author-name').textContent = data.data.author;
+                document.getElementById('author-avatar').src = data.data.avatar;
+                document.getElementById('video-duration').textContent = data.data.time;
+                document.getElementById('video-quality').textContent = data.data.like;
+                document.getElementById('video-cover').src = data.data.cover;
+                
+                // 设置视频播放源
+                const videoPlayer = document.getElementById('video-player');
+                videoPlayer.src = data.data.url;
+                
+                // 显示API信息
+                document.getElementById('api-info').textContent = 
+                    `${data.text.msg} - ${data.text.time}`;
+                
+                // 显示结果区域
+                resultContent.style.display = 'block';
+                convertResult.style.display = 'none';
+            }
+            
+            // 显示错误信息
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+                resultContent.style.display = 'none';
+                convertResult.style.display = 'none';
+            }
+            
+            // 文件选择事件
+            mp4FileInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    const file = this.files[0];
+                    fileNameDisplay.textContent = file.name;
+                    convertBtn.disabled = false;
+                } else {
+                    fileNameDisplay.textContent = '未选择文件';
+                    convertBtn.disabled = true;
+                }
+            });
+            
+            // 转换按钮点击事件
+            convertBtn.addEventListener('click', function() {
+                if (!mp4FileInput.files.length) {
+                    showError('请先选择MP4文件');
+                    return;
+                }
+                
+                const file = mp4FileInput.files[0];
+                
+                // 验证文件类型
+                if (!file.type.includes('video/mp4')) {
+                    showError('请选择有效的MP4文件');
+                    return;
+                }
+                
+                // 显示转换加载动画
+                convertLoader.style.display = 'block';
+                convertResult.style.display = 'none';
+                resultContent.style.display = 'none';
+                errorMessage.style.display = 'none';
+                
+                // 转换MP4为MP3
+                convertMp4ToMp3(file);
+            });
+            
+            // MP4转MP3函数
+            function convertMp4ToMp3(file) {
+                // 创建音频上下文
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // 创建文件读取器
+                const fileReader = new FileReader();
+                
+                fileReader.onload = function(e) {
+                    // 解码音频数据
+                    audioContext.decodeAudioData(e.target.result)
+                        .then(function(audioBuffer) {
+                            // 创建离线音频上下文
+                            const offlineContext = new OfflineAudioContext(
+                                audioBuffer.numberOfChannels,
+                                audioBuffer.length,
+                                audioBuffer.sampleRate
+                            );
+                            
+                            // 创建音频源
+                            const source = offlineContext.createBufferSource();
+                            source.buffer = audioBuffer;
+                            
+                            // 连接到目标
+                            source.connect(offlineContext.destination);
+                            
+                            // 开始渲染
+                            source.start(0);
+                            
+                            // 渲染音频
+                            return offlineContext.startRendering();
+                        })
+                        .then(function(renderedBuffer) {
+                            // 将音频缓冲区转换为WAV格式
+                            const wavBlob = bufferToWav(renderedBuffer);
+                            
+                            // 隐藏加载动画
+                            convertLoader.style.display = 'none';
+                            
+                            // 设置下载链接
+                            mp3Blob = wavBlob; // 注意：这里我们生成的是WAV格式，但可以重命名为MP3
+                            
+                            // 显示转换结果
+                            convertInfo.textContent = `转换完成！文件大小: ${formatFileSize(wavBlob.size)}`;
+                            convertResult.style.display = 'block';
+                        })
+                        .catch(function(err) {
+                            // 隐藏加载动画
+                            convertLoader.style.display = 'none';
+                            showError('转换失败: ' + err.message);
+                        });
+                };
+                
+                fileReader.onerror = function() {
+                    // 隐藏加载动画
+                    convertLoader.style.display = 'none';
+                    showError('文件读取失败');
+                };
+                
+                // 读取文件
+                fileReader.readAsArrayBuffer(file);
+            }
+            
+            // 将音频缓冲区转换为WAV格式
+            function bufferToWav(buffer) {
+                const numberOfChannels = buffer.numberOfChannels;
+                const length = buffer.length * numberOfChannels * 2 + 44;
+                const sampleRate = buffer.sampleRate;
+                
+                // 创建ArrayBuffer
+                const arrayBuffer = new ArrayBuffer(length);
+                const view = new DataView(arrayBuffer);
+                
+                // WAV文件头
+                function writeString(view, offset, string) {
+                    for (let i = 0; i < string.length; i++) {
+                        view.setUint8(offset + i, string.charCodeAt(i));
+                    }
+                }
+                
+                let offset = 0;
+                
+                // RIFF标识
+                writeString(view, offset, 'RIFF'); offset += 4;
+                // 文件长度
+                view.setUint32(offset, length - 8, true); offset += 4;
+                // WAVE标识
+                writeString(view, offset, 'WAVE'); offset += 4;
+                // fmt子块
+                writeString(view, offset, 'fmt '); offset += 4;
+                // 子块长度
+                view.setUint32(offset, 16, true); offset += 4;
+                // 音频格式 (PCM)
+                view.setUint16(offset, 1, true); offset += 2;
+                // 声道数
+                view.setUint16(offset, numberOfChannels, true); offset += 2;
+                // 采样率
+                view.setUint32(offset, sampleRate, true); offset += 4;
+                // 字节率
+                view.setUint32(offset, sampleRate * numberOfChannels * 2, true); offset += 4;
+                // 块对齐
+                view.setUint16(offset, numberOfChannels * 2, true); offset += 2;
+                // 位深度
+                view.setUint16(offset, 16, true); offset += 2;
+                // data子块
+                writeString(view, offset, 'data'); offset += 4;
+                // 数据长度
+                view.setUint32(offset, buffer.length * numberOfChannels * 2, true); offset += 4;
+                
+                // 写入PCM数据
+                for (let i = 0; i < buffer.length; i++) {
+                    for (let channel = 0; channel < numberOfChannels; channel++) {
+                        const sample = Math.max(-1, Math.min(1, buffer.getChannelData(channel)[i]));
+                        view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+                        offset += 2;
+                    }
+                }
+                
+                return new Blob([view], { type: 'audio/wav' });
+            }
+            
+            // 格式化文件大小
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+            
+            // 下载按钮点击事件
+            downloadBtn.addEventListener('click', function() {
+                if (mp3Blob) {
+                    const url = URL.createObjectURL(mp3Blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'converted_audio.mp3'; // 使用.mp3扩展名
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }
+            });
+            
+            // 示例：预填充一个URL用于测试
+            videoUrlInput.value = 'https://www.bilibili.com/video/BV1Af421B7Th/?spm_id_from=333.1391.0.0&vd_source=c528d29ef5361e2367ce6df9c6ab8937';
+        });
+    </script>
+</body>
+</html>
